@@ -103,7 +103,7 @@ def is_newer(latest, current):
 def latest_release(name, timeout=15):
     """Return (version, wheel_url, sha256) for the newest release of `name`."""
     req = urllib.request.Request(PYPI_JSON.format(name),
-                                 headers={"User-Agent": "clanky-downloader"})
+                                 headers={"User-Agent": "video-downloader"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.load(resp)
 

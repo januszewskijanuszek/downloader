@@ -4,7 +4,7 @@
 $ErrorActionPreference = "Stop"
 
 python -m pip install --upgrade pip
-python -m pip install --upgrade yt-dlp spotipy imageio-ffmpeg pillow requests pyinstaller
+python -m pip install --upgrade yt-dlp spotipy imageio-ffmpeg requests pywebview pyinstaller
 
 $ytdlp = python -c "import yt_dlp; print(yt_dlp.version.__version__)"
 Write-Host "Bundling yt-dlp $ytdlp" -ForegroundColor Cyan
@@ -19,6 +19,8 @@ python -m PyInstaller `
     --onefile `
     --windowed `
     --name app `
+    --icon ui\icon.ico `
+    --add-data "ui;ui" `
     --collect-all yt_dlp `
     --collect-all imageio_ffmpeg `
     --hidden-import requests `

@@ -1,0 +1,5 @@
+- Wciśnij prawy przycisk myszy
+- Wybierz "Open Git Bash Here"
+- W ścieżce wpisz "python y (później tab) i wklejamy link do yotuba (jeśli chcemy jedynie ścieżkę dźwiękową
+
+Jeśli chcemy film z youtube to musimy po "python y" wpisać koniecznie "-v" i dopiero link
