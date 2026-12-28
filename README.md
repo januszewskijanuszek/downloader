@@ -1,11 +1,34 @@
-# Media Downloader
+# Video Downloader
 
-A command-line tool for downloading music from **YouTube** and **Spotify**.
+A desktop app (and command-line tools) for downloading from **YouTube** and **Spotify**.
+
+## Desktop app
+
+```bash
+pip install yt-dlp spotipy imageio-ffmpeg requests pywebview
+python app.py
+```
+
+Paste a link, choose **Single video** or **Whole playlist**, and download. Playlists are saved
+in their own subfolder, numbered in playlist order. The switch in the top right changes between
+the light and dark theme. The gear next to it opens the settings: language
+(English, Polish, German), styles
+(Modern, Windows 95, Windows XP, Linux desktop, Commander, Hacker, Futuristic and more), colours, text size, MP3 quality,
+speed limit, playlist folders and more.
+
+Run `build.ps1` to rebuild `app.exe` after changing any code.
 
 ## Project Structure
 
 ```
 downloader/
+├── app.py                  # Desktop app window
+├── core.py                 # Link lookup and download engine for the app
+├── ui/index.html           # The app's interface
+├── ui/icon.ico, icon.svg   # App icon
+├── ui/logos/               # Optional: official youtube.svg and spotify.svg
+├── updater.py              # Keeps yt-dlp and friends up to date
+├── build.ps1               # Builds app.exe
 ├── youtube_downloader.py   # YouTube download functions + CLI
 ├── spotify_downloader.py   # Spotify download functions + CLI
 ├── spotify_secret.py       # Your Spotify API credentials (gitignored)
@@ -162,4 +185,4 @@ python spotify_downloader.py "URL" -i
 
 - All downloads are saved to the `downloads/` folder by default.
 - Respect the Terms of Service of YouTube and Spotify.
-- Download content only when you have permission.
+- Download content only when you have permission.

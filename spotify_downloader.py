@@ -8,8 +8,8 @@ from spotipy.oauth2 import SpotifyClientCredentials
 
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
-SPOTIFY_CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID", "")
-SPOTIFY_CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET", "")
+SPOTIFY_CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID", "44e7169e5038421787a3dedd346fc146")
+SPOTIFY_CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET", "5b1fd2349a3e4ec98c33e123298e252f")
 
 
 def _get_spotify_client():
@@ -25,34 +25,58 @@ def _get_spotify_client():
     ))
 
 
-def _parse_spotify_url(url):
-    """Extract track/album/playlist info from a Spotify URL."""
+def _all_pages(sp, page):
+    """Yield every item of a paged Spotify result (one page holds 50-100)."""
+    while page:
+        yield from page["items"]
+        page = sp.next(page) if page.get("next") else None
+
+
+def _describe_track(track, thumb=None):
+    artist = track["artists"][0]["name"]
+    title = track["name"]
+    images = (track.get("album") or {}).get("images") or []
+    return {
+        "query": f"{artist} - {title}",
+        "title": title,
+        "artist": artist,
+        "duration": (track.get("duration_ms") or 0) / 1000 or None,
+        "thumb": images[-1]["url"] if images else thumb,
+    }
+
+
+def get_collection(url):
+    """Return type, title, owner, thumb and all tracks for a Spotify URL."""
     sp = _get_spotify_client()
     if "track" in url:
-        track = sp.track(url)
-        artist = track["artists"][0]["name"]
-        title = track["name"]
-        return [{"query": f"{artist} - {title}", "title": title, "artist": artist}]
+        track = _describe_track(sp.track(url))
+        return {"type": "track", "title": track["title"], "owner": track["artist"],
+                "thumb": track["thumb"], "tracks": [track]}
     elif "album" in url:
         album = sp.album(url)
-        tracks = []
-        for item in album["tracks"]["items"]:
-            artist = item["artists"][0]["name"]
-            title = item["name"]
-            tracks.append({"query": f"{artist} - {title}", "title": title, "artist": artist})
-        return tracks
+        images = album.get("images") or []
+        thumb = images[0]["url"] if images else None
+        return {"type": "album", "title": album["name"], "owner": album["artists"][0]["name"],
+                "thumb": thumb,
+                "tracks": [_describe_track(t, thumb) for t in _all_pages(sp, album["tracks"])]}
     elif "playlist" in url:
-        results = sp.playlist_items(url)
+        playlist = sp.playlist(url, fields="name,images,owner(display_name)")
+        images = playlist.get("images") or []
         tracks = []
-        for item in results["items"]:
-            t = item.get("track")
-            if t:
-                artist = t["artists"][0]["name"]
-                title = t["name"]
-                tracks.append({"query": f"{artist} - {title}", "title": title, "artist": artist})
-        return tracks
+        for item in _all_pages(sp, sp.playlist_items(url)):
+            t = item.get("track") or item.get("item")
+            if t and t.get("artists"):  # skips podcasts and removed tracks
+                tracks.append(_describe_track(t))
+        return {"type": "playlist", "title": playlist["name"],
+                "owner": (playlist.get("owner") or {}).get("display_name") or "",
+                "thumb": images[0]["url"] if images else None, "tracks": tracks}
     else:
         raise ValueError("Unsupported Spotify URL. Use a track, album, or playlist link.")
+
+
+def _parse_spotify_url(url):
+    """Extract track/album/playlist info from a Spotify URL."""
+    return get_collection(url)["tracks"]
 
 
 def get_track_info(url):
